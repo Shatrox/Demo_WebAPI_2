@@ -1,4 +1,6 @@
-﻿using Demo_WebAPI_02.Repositories;
+﻿using Demo_WebAPI_02.DTO;
+using Demo_WebAPI_02.Models;
+using Demo_WebAPI_02.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -29,5 +31,50 @@ namespace Demo_WebAPI_02.Controllers
                 VladiDit = $"Nombre de systeme trouvé : {nbSystem}"
             }); 
         }
+
+        [HttpGet("{id}")]
+
+        public IActionResult GetSolarSystemById(int id) {
+        
+            SolarSystem? solarSystem = _solarSystemRepository.GetById(id);
+
+            if (solarSystem is null) {
+
+                return NotFound($"Solar system with id {id} not found");
+            }
+
+            return Ok(new SolarSystemResponseDto
+            {
+
+
+                    Id = solarSystem.Id,
+                    Name = solarSystem.Name,
+                    NbPlanets = solarSystem.Planets.Count(),
+                    NbStars = solarSystem.Stars.Count()
+
+            });
+        
+        }
+
+        [HttpGet]
+        public IActionResult GetAllSolarSystem()
+        {
+            // Utilisation des services/repository pour resoudre la demande 
+            IEnumerable<SolarSystem> solarSystems = _solarSystemRepository.GetAll();
+            {
+                //Envoi la reponse adapte au client (avec Dto)
+                return Ok(solarSystems.Select(s => new SolarSystemItemDto {
+
+                    Id = s.Id,
+                    Name = s.Name,
+
+
+                }));
+
+
+            }
+        }
+
+
     }
 }
